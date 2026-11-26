@@ -6,7 +6,9 @@ local script_dir = vim.fs.joinpath(vim.fn.stdpath("data"), "external-runner")
 vim.fn.mkdir(script_dir, "p")
 for f, _ in vim.fs.dir(script_dir) do
   local full = vim.fs.joinpath(script_dir, f)
-  local age = vim.uv.now() - ((vim.uv.fs_stat(full) or {}).mtime or {}).sec * 1000 or 0
+  local stat = vim.uv.fs_stat(full)
+  local mtime = (stat and stat.mtime and stat.mtime.sec) or 0
+  local age = vim.uv.now() - mtime * 1000
   if age > 86400000 then
     pcall(vim.fn.delete, full)
   end
@@ -19,6 +21,18 @@ local function find_wt()
 
     if runner.executable("wt.exe") then
         return "wt.exe"
+    end
+
+    return nil
+end
+
+local function find_powershell()
+    if runner.executable("pwsh.exe") then
+        return "pwsh.exe"
+    end
+
+    if runner.executable("powershell.exe") then
+        return "powershell.exe"
     end
 
     return nil
@@ -51,7 +65,11 @@ local function windows_command(info)
     end
 
     if info.filetype == "ps1" or info.filetype == "powershell" then
-        return "& pwsh.exe -NoLogo -ExecutionPolicy Bypass -File " .. file
+        local powershell = find_powershell()
+        if not powershell then
+            return nil, "pwsh.exe or powershell.exe was not found"
+        end
+        return "& " .. powershell .. " -NoLogo -ExecutionPolicy Bypass -File " .. file
     end
 
     if info.filetype == "c" then
@@ -106,8 +124,9 @@ local function linux_command(info)
 end
 
 local function open_windows_terminal(info, command, python_info)
-    if not runner.executable("pwsh.exe") then
-        runner.notify("pwsh.exe was not found", vim.log.levels.ERROR)
+    local powershell = find_powershell()
+    if not powershell then
+        runner.notify("pwsh.exe or powershell.exe was not found", vim.log.levels.ERROR)
         return
     end
 
@@ -139,7 +158,7 @@ local function open_windows_terminal(info, command, python_info)
             wt,
             "-w",
             "new",
-            "pwsh.exe",
+            powershell,
             "-NoLogo",
             "-ExecutionPolicy",
             "Bypass",
@@ -152,7 +171,7 @@ local function open_windows_terminal(info, command, python_info)
             "/d",
             "/c",
             "start",
-            "pwsh.exe",
+            powershell,
             "-NoLogo",
             "-ExecutionPolicy",
             "Bypass",
@@ -172,7 +191,7 @@ local function open_windows_terminal(info, command, python_info)
                 "/d",
                 "/c",
                 "start",
-                "pwsh.exe",
+                powershell,
                 "-NoLogo",
                 "-ExecutionPolicy",
                 "Bypass",

@@ -19,11 +19,11 @@ This setup treats Neovim as the editing control center while keeping program exe
 | Language tooling | LSP for Python, Lua, Bash, PowerShell, C, and C++ |
 | Diagnostics | E/W/I/H signs plus modern inline diagnostics with `tiny-inline-diagnostic.nvim` |
 | Runtime workflow | `<leader>r` runs the current file in an external terminal |
-| Windows support | PowerShell 7, Windows Terminal, Mason tool paths, and `.ps1` job cleanup |
+| Windows support | PowerShell 7 or built-in Windows PowerShell, Windows Terminal, Mason tool paths, and `.ps1` job cleanup |
 | Project navigation | Telescope, Neo-tree, Trouble, Gitsigns, which-key, and `flash.nvim` |
 | Editing help | Yank notifications and beginner-friendly yank history with `yanky.nvim` |
 | Debugging and tasks | `nvim-dap`, `dap-ui`, `overseer.nvim`, and task history |
-| Sessions | Automatic save and restore with `auto-session` |
+| Sessions | Automatic save, manual restore with `auto-session` |
 | Modern APIs | Neovim 0.12-ready Tree-sitter, LSP, diagnostics, and `vim.uv` usage |
 | Local customization | Optional `lua/user.lua` overrides that stay out of git |
 
@@ -45,7 +45,7 @@ This setup treats Neovim as the editing control center while keeping program exe
 | --- | --- | --- |
 | Neovim | Editor | `winget install Neovim.Neovim` |
 | Git | Plugin installs, bash/grep toolchain | `winget install Git.Git` |
-| PowerShell 7 | External runner, plugin support | `winget install Microsoft.PowerShell` |
+| PowerShell 7 (or Windows PowerShell) | External runner, plugin support | `winget install Microsoft.PowerShell` |
 | Windows Terminal | External runner terminal | `winget install Microsoft.WindowsTerminal` |
 | ripgrep | Telescope `live_grep` | `winget install BurntSushi.ripgrep.MSVC` |
 | `fd` | Faster Telescope `find_files` | `winget install sharkdp.fd` |
@@ -59,9 +59,7 @@ This setup treats Neovim as the editing control center while keeping program exe
 One-shot install (run PowerShell as admin):
 
 ```powershell
-winget install Git.Git Microsoft.PowerShell Microsoft.WindowsTerminal ^
-  BurntSushi.ripgrep.MSVC sharkdp.fd ezwinports.make LLVM.LLVM ^
-  7zip.7zip zig.zig
+winget install Git.Git Microsoft.PowerShell Microsoft.WindowsTerminal BurntSushi.ripgrep.MSVC sharkdp.fd ezwinports.make LLVM.LLVM 7zip.7zip zig.zig
 ```
 
 Node.js and Python are best installed from the official websites linked above.
@@ -96,6 +94,10 @@ nvim
 | Git | Plugin installs | `sudo pacman -S git` |
 | Node.js / npm | LSP server runtime | `sudo pacman -S nodejs npm` |
 | Python / pipx | Python LSP, formatters, debugger | `sudo pacman -S python python-pipx` |
+| `wl-copy` / `xclip` / `xsel` | System clipboard (`"+y`, `<C-S-v>`) | `sudo pacman -S wl-clipboard` (Wayland) or `xclip` (X11) |
+| `make` + C compiler | Tree-sitter parser / LuaSnip jsregexp compilation (optional) | `sudo pacman -S base-devel` |
+
+Without a clipboard tool the config still starts, but uses the unnamed register and disables the `<C-S-v>` system-paste mapping. Without `make`/a compiler, parser compilation is skipped.
 
 Everything else is installed by `mason-tool-installer` (defined in `lua/plugins/lsp-config.lua`): `lua-language-server`, `basedpyright`, `bash-language-server`, `clangd`, `clang-format`, `debugpy`, `codelldb`, `black`, `isort`, `stylua`, `shellcheck`, `shfmt`, `tree-sitter-cli`. Mason's `bin/` is added to `PATH` automatically, so formatters/linters (`:Format` via conform.nvim, lint via nvim-lint) work too.
 

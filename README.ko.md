@@ -19,11 +19,11 @@
 | 언어 도구 | Python, Lua, Bash, PowerShell, C, C++ LSP |
 | 진단 표시 | E/W/I/H sign과 `tiny-inline-diagnostic.nvim` inline 메시지 |
 | 실행 흐름 | `<leader>r`로 현재 파일을 외부 터미널에서 실행 |
-| Windows 지원 | PowerShell 7, Windows Terminal, Mason 경로, `.ps1` 종료 처리 |
+| Windows 지원 | PowerShell 7 또는 기본 Windows PowerShell, Windows Terminal, Mason 경로, `.ps1` 종료 처리 |
 | 탐색 | Telescope, Neo-tree, Trouble, Gitsigns, which-key, `flash.nvim` |
 | 편집 보조 | yank 알림과 `yanky.nvim` 기반의 쉬운 yank 기록 |
 | 디버깅/작업 | `nvim-dap`, `dap-ui`, `overseer.nvim` |
-| 세션 | `auto-session` 자동 저장/복구 |
+| 세션 | `auto-session` 자동 저장, 수동 복구 |
 | 최신 API | Neovim 0.12 기준 Tree-sitter, LSP, diagnostic, `vim.uv` 사용 |
 | 로컬 커스터마이징 | git에 올라가지 않는 `lua/user.lua` override 지원 |
 
@@ -45,7 +45,7 @@
 | --- | --- | --- |
 | Neovim | 편집기 | `winget install Neovim.Neovim` |
 | Git | 플러그인 설치, bash/grep 도구 | `winget install Git.Git` |
-| PowerShell 7 | 외부 실행기, 플러그인 지원 | `winget install Microsoft.PowerShell` |
+| PowerShell 7 (또는 Windows PowerShell) | 외부 실행기, 플러그인 지원 | `winget install Microsoft.PowerShell` |
 | Windows Terminal | 외부 실행기 터미널 | `winget install Microsoft.WindowsTerminal` |
 | ripgrep | Telescope `live_grep` 검색 | `winget install BurntSushi.ripgrep.MSVC` |
 | `fd` | Telescope `find_files` 가속 | `winget install sharkdp.fd` |
@@ -59,9 +59,7 @@
 한 방에 설치 (관리자 PowerShell):
 
 ```powershell
-winget install Git.Git Microsoft.PowerShell Microsoft.WindowsTerminal ^
-  BurntSushi.ripgrep.MSVC sharkdp.fd ezwinports.make LLVM.LLVM ^
-  7zip.7zip zig.zig
+winget install Git.Git Microsoft.PowerShell Microsoft.WindowsTerminal BurntSushi.ripgrep.MSVC sharkdp.fd ezwinports.make LLVM.LLVM 7zip.7zip zig.zig
 ```
 
 Node.js와 Python은 위 공식 사이트에서 설치하는 것을 권장합니다.
@@ -94,6 +92,10 @@ nvim
 | Git | 플러그인 설치 | `sudo pacman -S git` |
 | Node.js / npm | LSP 서버 런타임 | `sudo pacman -S nodejs npm` |
 | Python / pipx | Python LSP, 포매터, 디버거 | `sudo pacman -S python python-pipx` |
+| `wl-copy` / `xclip` / `xsel` | 시스템 클립보드 (`"+y`, `<C-S-v>`) | `sudo pacman -S wl-clipboard` (Wayland) 또는 `xclip` (X11) |
+| `make` + C 컴파일러 | Tree-sitter 파서 / LuaSnip jsregexp 컴파일 (선택) | `sudo pacman -S base-devel` |
+
+클립보드 도구가 없어도 설정은 정상적으로 뜨지만 unnamed 레지스터를 쓰고 `<C-S-v>` 시스템 붙여넣기 매핑은 비활성화됩니다. `make`/컴파일러가 없으면 파서 컴파일을 건너뜁니다.
 
 나머지는 `mason-tool-installer`가 자동 설치합니다(`lua/plugins/lsp-config.lua`에 정의됨): `lua-language-server`, `basedpyright`, `bash-language-server`, `clangd`, `clang-format`, `debugpy`, `codelldb`, `black`, `isort`, `stylua`, `shellcheck`, `shfmt`, `tree-sitter-cli`. Mason의 `bin/`은 `PATH`에 자동으로 추가되므로 포매터/린터(`:Format`은 conform.nvim, lint는 nvim-lint)도 함께 동작합니다.
 

@@ -30,7 +30,13 @@ function M.basedpyright_langserver(package_path)
 end
 
 function M.python_cmd()
-  return M.is_windows and "python.exe" or "python"
+  if M.is_windows then
+    return "python.exe"
+  end
+  if vim.fn.executable("python3") == 1 then
+    return "python3"
+  end
+  return "python"
 end
 
 function M.bash_exe()

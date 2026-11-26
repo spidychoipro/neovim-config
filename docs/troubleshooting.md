@@ -98,7 +98,7 @@ If Neo-tree appears empty for a while or Neovim pauses when opening the file exp
 
 This config keeps Neo-tree git status enabled for normal projects, but it avoids the expensive status and gitignored scans when the Git root is the user profile. Neo-tree keeps its default `async_directory_scan = "auto"` behavior so command-based opens can render the shallow file list immediately.
 
-Auto-session also skips the Windows home directory and removes stale Neo-tree nofile buffers before saving sessions. That prevents old sessions from restoring an empty `neo-tree filesystem [1]` buffer before Neo-tree has reloaded.
+Auto-session also skips the Windows home directory and removes stale Neo-tree nofile buffers before saving sessions. That prevents manually restored sessions from bringing back an empty `neo-tree filesystem [1]` buffer before Neo-tree has reloaded.
 
 ## Python Diagnostics Are Slow
 

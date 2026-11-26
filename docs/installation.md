@@ -10,7 +10,7 @@ Install these system tools first:
 | --- | --- | --- |
 | Neovim `0.12+` | Required for the current LSP, diagnostic, and Tree-sitter APIs | `winget install Neovim.Neovim` |
 | Git | Used by lazy.nvim to install plugins | `winget install Git.Git` |
-| PowerShell 7 (`pwsh`) | Recommended on Windows | `winget install Microsoft.PowerShell` |
+| PowerShell 7 (`pwsh`) or Windows PowerShell | Recommended / built-in fallback on Windows | `winget install Microsoft.PowerShell` |
 | Windows Terminal (`wt.exe`) | External runner terminal | `winget install Microsoft.WindowsTerminal` |
 | ripgrep | Telescope `live_grep` | `winget install BurntSushi.ripgrep.MSVC` |
 | LLVM / `clangd` | Used by C and C++ workflows | `winget install LLVM.LLVM` |
@@ -20,8 +20,7 @@ Install these system tools first:
 One-shot install (run PowerShell as admin):
 
 ```powershell
-winget install Git.Git Microsoft.PowerShell Microsoft.WindowsTerminal ^
-  BurntSushi.ripgrep.MSVC LLVM.LLVM
+winget install Git.Git Microsoft.PowerShell Microsoft.WindowsTerminal BurntSushi.ripgrep.MSVC LLVM.LLVM
 ```
 
 Back up any existing config:
@@ -69,6 +68,8 @@ sudo pacman -S tree-sitter-cli
 ```
 
 > For other distros: `sudo apt install tree-sitter-cli` (Debian/Ubuntu), `sudo dnf install tree-sitter-cli` (Fedora), or `npm install -g tree-sitter-cli`.
+
+Optional but recommended: `sudo pacman -S wl-clipboard` (Wayland) or `xclip` (X11) for the system clipboard, and `sudo pacman -S base-devel` for Tree-sitter/LuaSnip parser compilation. Without them the config still starts: it falls back to the unnamed register and skips build steps.
 
 Start Neovim:
 

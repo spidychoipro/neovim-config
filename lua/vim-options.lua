@@ -9,6 +9,7 @@ vim.g.mapleader = config.leader
 -- WSL may auto-detect win32yank.exe even when it cannot reliably access the
 -- Windows clipboard. Pin the provider to Neovim's documented WSL commands.
 local platform = require("utils.platform")
+local is_windows = platform.is_windows
 local is_wsl = platform.is_wsl
 if is_wsl then
   local paste_command = {
@@ -59,7 +60,19 @@ vim.opt.tabstop = editor.tabstop
 vim.opt.smartindent = editor.smartindent
 vim.opt.termguicolors = editor.termguicolors
 vim.opt.signcolumn = editor.signcolumn
-vim.opt.clipboard = editor.clipboard
+-- Windows and WSL have a provider configured above. On Linux, fall back to
+-- the unnamed register when no system clipboard tool is installed so `"+p`
+-- and `"+y` never fail in a fresh install.
+local has_system_clipboard = is_windows or vim.g.clipboard ~= nil
+if not has_system_clipboard then
+  for _, cmd in ipairs({ "wl-copy", "xclip", "xsel" }) do
+    if vim.fn.executable(cmd) == 1 then
+      has_system_clipboard = true
+      break
+    end
+  end
+end
+vim.opt.clipboard = has_system_clipboard and editor.clipboard or "unnamed"
 vim.opt.splitright = editor.splitright
 vim.opt.splitbelow = editor.splitbelow
 vim.opt.scrolloff = editor.scrolloff
@@ -107,7 +120,6 @@ vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter" }, {
   desc = "Keep buffers free of color columns",
 })
 
-local is_windows = require("utils.platform").is_windows
 if is_windows then
   local prepend_path = require("utils.mason").prepend_to_path
 
@@ -132,7 +144,7 @@ if is_windows then
   end)
 end
 
-if keymaps.clipboard_paste then
+if keymaps.clipboard_paste and has_system_clipboard then
   vim.keymap.set("n", "<C-S-v>", '"+p')
   vim.keymap.set("i", "<C-S-v>", function()
     local text = vim.fn.getreg('+')

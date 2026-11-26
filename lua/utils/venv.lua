@@ -48,35 +48,39 @@ function M.find_venv(workspace)
     return nil
 end
 
+local function global_candidates()
+    if is_windows then
+        return {
+            { path = "py", source = "global py launcher" },
+            { path = "python.exe", source = "global python.exe" },
+            { path = "python", source = "global python" },
+        }
+    end
+    return {
+        { path = "python3", source = "system python3" },
+        { path = "python", source = "system python" },
+    }
+end
+
 function M.resolve_python(workspace)
     workspace = workspace or (vim.api.nvim_buf_get_name(0) ~= "" and vim.fs.dirname(vim.api.nvim_buf_get_name(0))) or vim.fn.getcwd()
 
-    -- USER PRIORITY FOR WINDOWS: Single-file execution first
-    if is_windows then
-        -- 1. py launcher (Primary, most reliable for global packages)
-        if vim.fn.executable("py") == 1 then
-            return {
-                path = "py",
-                source = "global py launcher (primary)",
-            }
-        end
-
-        -- 2. global python.exe
-        if vim.fn.executable("python.exe") == 1 then
-            return {
-                path = "python.exe",
-                source = "global python",
-            }
-        end
-    end
-
-    -- 3. venv (Only if strong project markers exist)
+    -- A project venv is the most specific interpreter on both OSes.
     local venv_path = M.find_venv(workspace)
     if venv_path then
         return {
             path = venv_path,
             source = "project venv",
         }
+    end
+
+    for _, candidate in ipairs(global_candidates()) do
+        if vim.fn.executable(candidate.path) == 1 then
+            return {
+                path = candidate.path,
+                source = candidate.source,
+            }
+        end
     end
 
     -- Default fallback

@@ -1,4 +1,7 @@
 local is_windows = require("utils.platform").is_windows
+local can_build_jsregexp = not is_windows
+    and vim.fn.executable("make") == 1
+    and (vim.fn.executable("gcc") == 1 or vim.fn.executable("cc") == 1 or vim.fn.executable("clang") == 1)
 
 return {
   {
@@ -7,7 +10,7 @@ return {
   {
     "L3MON4D3/LuaSnip",
     event = "InsertEnter",
-    build = not is_windows and "make install_jsregexp" or false,
+    build = can_build_jsregexp and "make install_jsregexp" or false,
     dependencies = {
       "saadparwaiz1/cmp_luasnip",
       "rafamadriz/friendly-snippets",

@@ -29,7 +29,7 @@ See [customization.md](./customization.md) for the supported options.
 | Python | Runs with the detected virtual environment or system Python |
 | Lua | Runs with `lua` or `luajit` |
 | Bash / sh | Runs with `bash` |
-| PowerShell | Runs with `pwsh` |
+| PowerShell | Runs with `pwsh` or `powershell.exe` |
 | C | Builds with `clang`, then runs |
 | C++ | Builds with `clang++`, then runs |
 
@@ -131,9 +131,9 @@ Single Python files outside a project use a temporary root to prevent `basedpyri
 
 ## Sessions
 
-`auto-session` saves and restores project sessions.
+`auto-session` saves project sessions automatically. Restore is manual: use `<leader>sr` (restore) or `<leader>ss` (search).
 
-The Windows home directory is excluded from automatic sessions so Neovim does not treat the whole user profile as one large project. Project folders still save and restore normally.
+The Windows home directory is excluded from automatic sessions so Neovim does not treat the whole user profile as one large project. Project folders still save normally and can be restored manually.
 
 | Key | Action |
 | --- | --- |
